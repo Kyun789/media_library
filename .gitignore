@@ -44,3 +44,7 @@ self_review_notes.md
 media_library_design_spec.md
 1-1_py/
 Python_프로그래밍_기말프로젝트.pdf
+
+# ── 데모 실행 산출물 (과제 제출물 아님) ─────────────────
+demo.py
+my_library.json

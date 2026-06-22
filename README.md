@@ -4,7 +4,7 @@
 공통 부모 클래스 `Media`로부터 `Book`, `Movie`가 상속하고, `Library`가 컬렉션을
 관리한다. 
 
-> **GitHub:** `<제출 전 본인 저장소 URL로 교체>`
+> **GitHub:** https://github.com/Kyun789/media_library
 
 ## 1. 프로젝트 개요
 

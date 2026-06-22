@@ -33,3 +33,14 @@ Thumbs.db
 
 # ── 작업용 임시 메모 (세션 체크리스트 참조) ──────────────
 scratch/
+
+# ── Claude Code 개발 도구 (과제 제출물 아님) ─────────────
+.claude/
+.claudeignore
+CLAUDE.md
+
+# ── 설계/작업용 자료 (과제 제출물 아님; self_review.md는 제외 안 함) ──
+self_review_notes.md
+media_library_design_spec.md
+1-1_py/
+Python_프로그래밍_기말프로젝트.pdf

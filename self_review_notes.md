@@ -145,6 +145,38 @@ PDF §6.1 + §7이 요구하는 내용은 두 덩어리다.
 - **이해 체크(학생 작성):** ＿＿＿ (예: "왜 삭제한 id를 재사용하지 않는지 / sort_by가
   왜 튜플이 아니라 리스트를 반환하는지 설명 가능")
 
+### [2026-06-22] 6. tests/ — pytest 스위트
+- **AI가 한 일:** `tests/test_utils.py`·`test_core.py` 작성(단위 25개 + doctest 3 =
+  28개 통과). 정상/엣지(빈 컬렉션, 잘못된 타입·범위, 소수 둘째 자리, 없는 ID, 경계값)
+  커버. `tmp_path` 픽스처로 JSON 왕복 검증.
+- **핵심 결정과 이유(설명용):** `assert` 기반 pytest(06 Ch4). 클래스 객체를 통째로
+  `==` 비교하지 않고 속성/리스트로 비교(06 Ch4 권고). `make_library`는 `test_`로 시작
+  안 해 pytest가 수집하지 않는 헬퍼.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "왜 객체끼리 == 비교를 피하고 속성을 비교했는지")
+
+### [2026-06-22] 7. 패키징·문서 산출물
+- **AI가 한 일:** `setup.py`(name/version/author/`install_requires=[]`),
+  `requirements.txt`(pytest·pycodestyle 고정), `README.md`(PDF 6개 항목),
+  `results.md`(검증 출력 캡처), `self_review.md` **뼈대**(내용은 학생이 채움).
+  `pip install .` 성공 확인.
+- **핵심 결정과 이유(설명용):** 런타임 의존성이 없어 `install_requires`는 빈 리스트
+  (표준 라이브러리만). `find_packages(exclude=["tests"])`로 테스트는 배포 제외.
+  author와 GitHub URL은 placeholder — **제출 전 본인 정보로 교체**.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "setup.py가 어떻게 pip install을 가능하게 하는지")
+
+### [2026-06-22] 8. is_read/is_watched: @property → 일반 메서드
+- **내가 한 요청:** "claude.ai와 상의해보니 self_review 쓰기엔 @property보다 일반
+  메서드가 낫다고 추천. `is_read`/`is_watched`를 일반 메서드 + `is_read()` 호출 형태로
+  바꿔줘."
+- **AI가 한 일:** `models.py`에서 `@property` 제거, `is_read()`/`is_watched()` 일반
+  메서드로 변경. 호출부(테스트의 `.is_read` → `.is_read()`)와 README·이 노트 갱신.
+  28개 테스트·PEP8 0건 재확인.
+- **핵심 결정과 이유(설명용):** `@property`는 강의(01 Part4 dataclass)에서 약하게만
+  언급돼 설명 부담이 있었음. 일반 메서드 정의/호출은 강의에서 **명시적으로** 배운
+  핵심이라 §7("설명 가능한 기법")에 더 유리. 설계 §3.2/§3.3은 property였으나
+  PDF>설계 + 학생 판단으로 변경.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "property와 일반 메서드의 호출 차이를 설명 가능")
+
 ---
 
 ## 3. 강의 범위 대조표 (배운 것 / 더 알아둘 것)
@@ -175,16 +207,17 @@ PDF §6.1 + §7이 요구하는 내용은 두 덩어리다.
 
 ### 3-B. 강의 노트엔 약하거나 없는 것 → "이해했다"를 보여줄 소재
 
-이 셋은 *틀린 게 아니라* 강의 정리에 안 보이거나 약하게만 나온다. self_review의
+이 항목들은 *틀린 게 아니라* 강의 정리에 안 보이거나 약하게만 나온다. self_review의
 "AI 사용 내역"이나 "개선점"에서 **내가 이해하고 썼음**을 보여주기 좋은 소재다.
 
 1. **`json` 모듈** (`save_json`/`load_json`) — 강의 노트에 `json`은 안 나온다(표준
    라이브러리). 설명 포인트: `json.dump/load`, `ensure_ascii=False`(한글 그대로 저장),
    `indent=2`(사람이 읽기 좋게)가 각각 무엇인지. 주제 B의 "저장/불러오기" 요구를 위해
    택한 표준 도구임을 말하면 됨.
-2. **`@property`** (`is_read`/`is_watched`) — 01 Part4 dataclass 설명에 "@property로
-   계산된 값 정의"로 한 번 언급됨(범위 안이지만 약함). 설명 포인트: 메서드처럼 `()`로
-   부르지 않고 속성처럼 읽되, 값은 내부 `_consumed`에서 오는 **읽기 전용** 통로.
+2. **(해결됨) `is_read()`/`is_watched()`를 일반 메서드로** — 처음엔 `@property`로
+   만들었으나(01 Part4 dataclass에서만 약하게 언급된 기법), 일반 메서드 + `is_read()`
+   호출 형태로 바꿨다(로그 §2-8). 메서드 정의·호출은 강의에서 명시적으로 배운 핵심이라
+   설명이 쉽다. → "강의 범위에 더 잘 맞게 단순화한 결정"으로 self_review에 쓰기 좋음.
 3. **`isinstance()`** — 강의는 타입검사를 `type(x) in (list, set)` 형태로 보여줌
    (02 Ch3). 우리는 `isinstance`를 씀. 설명 포인트: `isinstance`는 상속까지 인정하는
    표준 관용구라 `type()` 직접 비교보다 안전 — Book/Movie가 Media의 자식이라 잘 맞음.

@@ -37,9 +37,8 @@ class Book(Media):
         """
         self._set_consumed(True)
 
-    @property
     def is_read(self):
-        """읽음 여부.
+        """읽음 여부를 반환한다.
 
         :return: 읽었으면 True, 아니면 False.
         """
@@ -99,9 +98,8 @@ class Movie(Media):
         """
         self._set_consumed(True)
 
-    @property
     def is_watched(self):
-        """시청 여부.
+        """시청 여부를 반환한다.
 
         :return: 시청했으면 True, 아니면 False.
         """

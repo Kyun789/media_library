@@ -37,7 +37,7 @@ def test_media_from_dict_restores_book():
     assert type(obj).__name__ == "Book"
     assert obj.id == 7
     assert obj.author == "Herbert"
-    assert obj.is_read is True
+    assert obj.is_read() is True
 
 
 def test_media_from_dict_unknown_type_raises():

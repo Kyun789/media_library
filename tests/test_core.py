@@ -78,9 +78,9 @@ def test_sort_by_title_alphabetical():
 def test_book_mark_read_updates_is_read():
     """mark_read 호출 후 is_read가 True가 된다."""
     book = Book("Dune", 1965, "SF", author="Herbert", pages=412)
-    assert book.is_read is False
+    assert book.is_read() is False
     book.mark_read()
-    assert book.is_read is True
+    assert book.is_read() is True
 
 
 def test_movie_summary_override_contains_director():
@@ -118,7 +118,7 @@ def test_json_roundtrip_preserves_types(tmp_path):
     loaded = restored.list_all()
     assert [type(i).__name__ for i in loaded] == ["Book", "Movie", "Book"]
     assert loaded[0].rating == 4.5
-    assert loaded[0].is_read is True
+    assert loaded[0].is_read() is True
     # 카운터 복원 확인: 최대 ID(3) + 1 = 4
     restored.add(Book("New", 2020, "G", author="Z", pages=1))
     assert restored.list_all()[-1].id == 4

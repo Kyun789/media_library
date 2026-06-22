@@ -2,7 +2,7 @@
 
 도서·영화 컬렉션을 추가·검색·통계 분석하는 pip 설치 가능 Python 패키지.
 공통 부모 클래스 `Media`로부터 `Book`, `Movie`가 상속하고, `Library`가 컬렉션을
-관리한다. (Python 프로그래밍 기말 프로젝트 — 주제 B)
+관리한다. 
 
 > **GitHub:** `<제출 전 본인 저장소 URL로 교체>`
 
@@ -93,4 +93,4 @@ pycodestyle media_library/ tests/
 
 ## 6. 작성자
 
-- 작성자:  000
+- 작성자:  임견우

@@ -125,4 +125,80 @@ PDF §6.1 + §7이 요구하는 내용은 두 덩어리다.
 - **이해 체크(학생 작성):** ＿＿＿ (예: "왜 Book엔 is_read, Movie엔 is_watched로
   이름을 갈랐는지 / @property가 무엇인지 설명 가능")
 
-<!-- 다음 항목: library.Library(add/remove/search/sort/json/stats), tests/ ... -->
+### [2026-06-22] 5. library.Library — 컬렉션 관리
+- **AI가 한 일:** `library.py`에 `Library` 구현(add/remove/list_all/search_by_title/
+  search_by_creator/filter_by_genre/sort_by/save_json/load_json/stats). 복원 도우미
+  `utils.media_from_dict` 추가. `__init__.py`에 Library 노출. JSON 왕복·정렬·통계
+  스모크 테스트 + PEP8 0건 통과.
+- **핵심 결정과 이유(설명용):**
+  - ID는 add 시 자동 부여, 삭제해도 카운터를 안 줄여 재사용을 막음(설계 §5.1/§6).
+    load_json 후엔 (최대 id + 1)로 카운터 복원.
+  - `remove(없는 id)`는 예외 대신 `False` 반환 → `if lib.remove(id):` 로 쓰기 쉽고
+    테스트 간단(설계 §5.1, dict.pop(k, default) 관례와 동일).
+  - sort_by("rating")은 평가된 항목을 높은 순 앞, 미평가(0)는 뒤로(설계 §4.3).
+    정렬은 항상 리스트 반환(다른 정렬과 타입 일관).
+  - JSON 복원은 `"type"` 키로 Book/Movie를 구분(설계 §5.2). 순환 import는 함수 내부
+    import로 회피.
+  - `search_by_creator`는 `isinstance(item, Book/Movie)`로 저자/감독을 고름 →
+    `stats()`와 같은 타입검사 방식으로 통일(처음엔 getattr를 썼다가 일관성·설명
+    용이성을 위해 바꿈).
+- **이해 체크(학생 작성):** ＿＿＿ (예: "왜 삭제한 id를 재사용하지 않는지 / sort_by가
+  왜 튜플이 아니라 리스트를 반환하는지 설명 가능")
+
+---
+
+## 3. 강의 범위 대조표 (배운 것 / 더 알아둘 것)
+
+> `1-1_py/` 강의 정리 7개를 우리 코드와 대조한 표다. **self_review에서 "이건 ○○강에서
+> 배운 △△기법"처럼 챕터를 짚으면** PDF §7(설명 가능한 기법만) 대응이 매우 강해진다.
+
+### 3-A. 우리 코드 ↔ 배운 내용 (거의 전부 강의 범위 안)
+
+| 우리가 쓴 것 | 강의 출처 | 어디에 |
+|---|---|---|
+| 패키지 구조(`__init__.py`/`setup.py`/`requirements.txt`/`pip install .`/상대 import) | 06 Ch2 | 패키지 전체 |
+| 클래스·`__init__`·`self`·비공개 `_메서드` | 06 Ch3 (강의의 `_tokenize` 예시) | `Media`, `_validate_rating`, `_set_consumed` |
+| 상속·`super().__init__()`·`super().to_dict()` | 06 Ch3 | `Book`/`Movie` |
+| DRY 원칙 | 06 Ch3 · 02 Ch2 | `_set_consumed`/`super` 재사용 |
+| 예외 `raise ValueError`/`TypeError` | 02 Ch3 | `_validate_rating` |
+| `sorted(key=...)` + 람다 | 01 Part1(`key=str.lower`) · 02 Ch3(lambda) | `sort_by` |
+| 리스트 컴프리헨션(+ `if` 필터) | 03 Ch2 | `search_*`, `filter_by_genre` |
+| 내장함수 `sum`/`len`/`round` | 02 Ch1 | `stats` 평균 계산 |
+| dict `[]`/`.get`/`.items`, `in` | 00·01 | `to_dict`, `media_from_dict` |
+| docstring `:param:`/`:return:` + `>>>` doctest | 06 Ch4 · 02 Ch2 | 모든 public 멤버 |
+| `assert` 기반 pytest, `test_` 함수 | 06 Ch4 | tests/ (작성 예정) |
+| PEP 8 / `pycodestyle` | 06 Ch1 | 전체(경고 0건) |
+
+> 특히 강의의 **`_tokenize`(비공개 도우미) 예시**가 우리의 `_validate_rating`/
+> `_set_consumed`와 정확히 같은 역할이다 — 채점 루브릭 2번(비공개 메서드의 의미 있는
+> 활용)에 그대로 대응된다고 설명하면 좋다.
+
+### 3-B. 강의 노트엔 약하거나 없는 것 → "이해했다"를 보여줄 소재
+
+이 셋은 *틀린 게 아니라* 강의 정리에 안 보이거나 약하게만 나온다. self_review의
+"AI 사용 내역"이나 "개선점"에서 **내가 이해하고 썼음**을 보여주기 좋은 소재다.
+
+1. **`json` 모듈** (`save_json`/`load_json`) — 강의 노트에 `json`은 안 나온다(표준
+   라이브러리). 설명 포인트: `json.dump/load`, `ensure_ascii=False`(한글 그대로 저장),
+   `indent=2`(사람이 읽기 좋게)가 각각 무엇인지. 주제 B의 "저장/불러오기" 요구를 위해
+   택한 표준 도구임을 말하면 됨.
+2. **`@property`** (`is_read`/`is_watched`) — 01 Part4 dataclass 설명에 "@property로
+   계산된 값 정의"로 한 번 언급됨(범위 안이지만 약함). 설명 포인트: 메서드처럼 `()`로
+   부르지 않고 속성처럼 읽되, 값은 내부 `_consumed`에서 오는 **읽기 전용** 통로.
+3. **`isinstance()`** — 강의는 타입검사를 `type(x) in (list, set)` 형태로 보여줌
+   (02 Ch3). 우리는 `isinstance`를 씀. 설명 포인트: `isinstance`는 상속까지 인정하는
+   표준 관용구라 `type()` 직접 비교보다 안전 — Book/Movie가 Media의 자식이라 잘 맞음.
+
+> 그 외: 강의는 문자열 포맷으로 **f-string**을 강조했는데(01 Part1), 우리 `summary()`는
+> 긴 줄 가독성 때문에 `"...".format()`을 썼다. 둘 다 표준이며, "왜 .format을 골랐나"
+> (여러 줄로 끊어 쓰기 쉬워서)를 한 줄로 답할 수 있으면 충분하다.
+
+### 3-C. self_review 작성 팁 (이 대조표 활용법)
+- "잘한 점"에 **3-A의 대응**을 1~2개 구체적으로: "상속 설계는 06 Ch3에서 배운 super()
+  활용을 그대로 적용했고, 비공개 메서드는 강의의 _tokenize 예시처럼 ...".
+- "AI 사용 내역"에 **3-B의 항목**을 골라: "json 저장/불러오기는 강의에서 안 다뤄
+  Claude에게 물어보고, ensure_ascii/indent의 의미를 이해한 뒤 적용했다" 식으로.
+- 강의에서 배운 것과 그 너머를 **스스로 구분**해 적는 것 자체가 §7이 원하는 "이해"의
+  증거가 된다.
+
+<!-- 다음 항목: tests/(pytest 8+), setup.py/requirements.txt/README.md ... -->

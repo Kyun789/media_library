@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "title": "Dune",
+    "year": 1965,
+    "genre": "SF",
+    "rating": 4.5,
+    "consumed": true,
+    "author": "Frank Herbert",
+    "pages": 412,
+    "type": "book"
+  },
+  {
+    "id": 2,
+    "title": "Dune",
+    "year": 2021,
+    "genre": "SF",
+    "rating": 0.0,
+    "consumed": false,
+    "director": "Denis Villeneuve",
+    "runtime": 155,
+    "type": "movie"
+  }
+]

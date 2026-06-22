@@ -83,9 +83,10 @@ class Media:
 
         :return: "제목 (연도) [장르] 별점" 형식의 문자열.
         """
+        # 미평가(별점 빈 문자열)면 끝 공백이 남으므로 rstrip으로 정리한다.
         return "{} ({}) [{}] {}".format(
             self.title, self.year, self.genre, render_stars(self.rating)
-        )
+        ).rstrip()
 
     def _validate_rating(self, value):
         """평점값의 타입·범위·소수 자리를 검증한다.

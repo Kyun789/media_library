@@ -72,9 +72,14 @@ class Library:
         key = keyword.lower()
         result = []
         for item in self.items:
-            # Book엔 author, Movie엔 director만 있다. 없는 쪽은 빈 문자열로 본다.
-            creator = (getattr(item, "author", "")
-                       or getattr(item, "director", ""))
+            # 타입에 따라 저자(Book) 또는 감독(Movie) 속성을 고른다.
+            # (stats()와 같은 isinstance 방식으로 통일 — 강의 범위 내 기법)
+            if isinstance(item, Book):
+                creator = item.author
+            elif isinstance(item, Movie):
+                creator = item.director
+            else:
+                continue
             if key in creator.lower():
                 result.append(item)
         return result

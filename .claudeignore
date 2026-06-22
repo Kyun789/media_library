@@ -1,0 +1,32 @@
+# .claudeignore — Claude Code가 읽지 않을 경로
+# secret · 빌드 산출물 · 캐시를 컨텍스트에서 제외 (토큰 절약 + 사고 방지)
+
+# ── 비밀/자격증명 ───────────────────────────────────────
+.env
+.env.*
+**/.env
+secrets/
+*.key
+*.pem
+
+# ── git/OS 부산물 ───────────────────────────────────────
+.git/
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+scratch/
+
+# ── Python: 캐시/가상환경/패키징 산출물 ─────────────────
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.eggs/

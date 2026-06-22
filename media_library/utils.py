@@ -4,37 +4,33 @@
 않음). 그래서 doctest와 단위 테스트를 걸기에 적합하다.
 """
 
-# 별점 그림에 쓰는 별 개수(만점). magic number를 상수화한다.
-MAX_STARS = 5
-
-# 별 그림 문자: 꽉 찬 별 / 반 별 / 빈 별.
-FULL_STAR = "★"
-HALF_STAR = "⯪"
-EMPTY_STAR = "☆"
+# 별 그림 문자. 빈 자리는 아예 표시하지 않으므로 두 글자만 쓴다.
+FULL_STAR = "★"   # 꽉 찬 별 = 1.0점
+HALF_STAR = "☆"   # 가장자리만 칠해진 별 = 0.5점(반 개)
 
 
 def render_stars(rating):
     """숫자 평점을 별 그림 문자열로 변환한다(0.5 단위 내림).
 
-    표시용 변환만 담당한다. 평점값 자체는 바꾸지 않으며, 0.5 단위로 내림(floor)해
-    꽉 찬 별/반 별/빈 별을 합쳐 항상 ``MAX_STARS``(5)개의 문자를 만든다.
-    예: 3.0~3.4 -> ★★★☆☆, 3.5~3.9 -> ★★★⯪☆.
+    표시용 변환만 담당하며 평점값 자체는 바꾸지 않는다. 0.5 단위로 내림(floor)해
+    꽉 찬 별(★)과 반 별(☆)만 그리고, **빈 자리는 표시하지 않는다.** 미평가(0)는
+    빈 문자열이 된다. (특수 문자를 쓰지 않아 한글 Windows 콘솔에서도 안전하다.)
+    예: 3.0~3.4 -> ★★★, 3.5~3.9 -> ★★★☆.
 
     :param rating: 0.0 이상 5.0 이하의 평점(미평가는 0). 이미 검증된 값을 가정한다.
-    :return: 길이 5의 별 그림 문자열.
+    :return: ★/☆ 로 이뤄진 문자열(미평가는 빈 문자열).
 
     >>> render_stars(3.0)
-    '★★★☆☆'
+    '★★★'
     >>> render_stars(3.7)
-    '★★★⯪☆'
+    '★★★☆'
     >>> render_stars(0)
-    '☆☆☆☆☆'
+    ''
     """
     # rating*2 의 정수부 = 0.5 단위 개수. rating>=0 이므로 int()는 내림과 같다.
     half_units = int(rating * 2)
 
-    full = half_units // 2          # 꽉 찬 별 개수
-    half = half_units % 2           # 반 별(0 또는 1)
-    empty = MAX_STARS - full - half  # 나머지는 빈 별
+    full = half_units // 2   # 꽉 찬 별 개수
+    half = half_units % 2    # 반 별(0 또는 1)
 
-    return FULL_STAR * full + HALF_STAR * half + EMPTY_STAR * empty
+    return FULL_STAR * full + HALF_STAR * half

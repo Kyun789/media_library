@@ -56,3 +56,17 @@ def test_wishlist_acquire_moves_to_library():
     assert len(lib.wishlist) == 0
     assert acquired.id == 3  # 기존 2개 다음
     assert acquired in lib.list_all()
+
+
+def test_load_json_clears_stale_tags(tmp_path):
+    """load_json 후에는 이전 항목의 태그가 남지 않는다. (엣지)"""
+    lib = make_extended()
+    lib.add_tag(1, "old")
+    path = tmp_path / "e.json"
+    lib.save_json(str(path))
+
+    other = ExtendedLibrary()
+    other.add(Book("Z", 2000, "G", author="A", pages=1))
+    other.add_tag(1, "stale")   # 불러오기 전 id=1에 태그
+    other.load_json(str(path))  # 항목 교체 → 태그는 비워져야 함
+    assert other.tags_of(1) == set()

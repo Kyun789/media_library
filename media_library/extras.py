@@ -33,6 +33,18 @@ class ExtendedLibrary(Library):
             self._tags.pop(item_id, None)
         return removed
 
+    def load_json(self, path):
+        """파일에서 컬렉션을 불러온다(태그는 초기화).
+
+        태그/위시리스트는 JSON에 저장되지 않고, 불러오면 항목 구성이 통째로 바뀌어
+        기존 id→태그 매핑이 무의미해진다. 그래서 불러온 뒤 태그를 비운다(stale 방지).
+
+        :param path: 불러올 파일 경로.
+        :return: None.
+        """
+        super().load_json(path)
+        self._tags = {}
+
     # ── 중복 감지 ───────────────────────────────────────
 
     def _work_key(self, media):

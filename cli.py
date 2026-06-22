@@ -114,8 +114,12 @@ def main():
         elif choice == "4":
             search_items(lib)
         elif choice == "5":
-            lib.save_json(input("저장 경로> ").strip())
-            print("  저장됨")
+            try:
+                lib.save_json(input("저장 경로> ").strip())
+                print("  저장됨")
+            except OSError as exc:
+                # 잘못된 경로/권한 등으로 저장 실패해도 앱은 계속 돈다.
+                print("  저장 실패(", exc, ")")
         elif choice == "6":
             try:
                 lib.load_json(input("불러올 경로> ").strip())

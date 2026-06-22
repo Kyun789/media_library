@@ -161,20 +161,21 @@ python -c "from media_library import Library, Book; lib = Library(); print(lib.s
 
 ## 현재 진행 상태
 
-### 완료
-- 설계 확정 (`media_library_design_spec.md`)
-- 프로젝트 스캐폴딩 정비 (CLAUDE.md / settings.json / .claudeignore / hooks / .gitignore)
-- git 저장소 초기화
+### 완료 (main)
+- 설계 확정 + 스캐폴딩 정비 + git 초기화
+- 패키지 코드 전체 (core/models/library/utils) — 클래스 4개, 상속, 비공개 메서드 2개
+- tests/ pytest 28개(단위 25 + doctest 3) 전부 통과, PEP8 0건
+- README.md(6항목)/setup.py/requirements.txt — `pip install .` 성공
+- results.md(검증 캡처), self_review.md(뼈대 — 내용은 학생 작성)
+- is_read/is_watched: @property → 일반 메서드로 변경
 
-### 진행 중
-- (없음 — 패키지 구현 착수 대기)
+### 완료 (보너스 브랜치)
+- `feature/extras` — `ExtendedLibrary`(중복감지/태그/위시리스트), 전체 33개 통과
+- `feature/cli-app` — input/print CLI 앱
 
-### 미완료 (보류)
-- 패키지 코드 전체 (core/models/library/utils)
-- tests/ (pytest 8개+), doctest 3곳
-- README.md (6개 항목), setup.py, requirements.txt
-- results.md, self_review.md(뼈대)
-- `feature/extras`(중복감지/태그/위시리스트), 선택적 CLI 앱
+### 남은 일 (학생 직접)
+- self_review.md 내용 작성, setup.py·README의 `<학번_이름>`·GitHub URL 교체
+- GitHub push (Claude는 push 안 함), (선택) extras/CLI 브랜치 머지 여부 결정
 
 ## 작업 우선순위 (다음 작업 후보)
 

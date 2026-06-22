@@ -177,6 +177,26 @@ PDF §6.1 + §7이 요구하는 내용은 두 덩어리다.
   PDF>설계 + 학생 판단으로 변경.
 - **이해 체크(학생 작성):** ＿＿＿ (예: "property와 일반 메서드의 호출 차이를 설명 가능")
 
+### [2026-06-22] 9. (보너스) feature/extras — ExtendedLibrary
+- **내가 한 요청:** "우선순위 따라서 쭉 진행하자"(핵심→문서→extras→CLI).
+- **AI가 한 일:** `feature/extras` 브랜치에서 `extras.py`의 `ExtendedLibrary(Library)`
+  구현 — 중복 감지(`has_duplicate`/`find_duplicates`), 태그(`add_tag`/`items_with_tag`),
+  위시리스트(`add_to_wishlist`/`acquire`). `remove` 오버라이드로 태그도 같이 정리.
+  `test_extras.py` 5개 추가. 전체 33개 통과, **main 테스트 안 깨짐**, PEP8 0건.
+- **핵심 결정과 이유(설명용):** main의 `Library`를 건드리지 않고 **상속으로만 확장**
+  (`super()` 재사용) → 격리. 중복 판단키는 (타입,제목,연도)(설계 §5.2). 태그는 `Media`를
+  수정하지 않으려고 라이브러리 층에서 `id→set` 매핑으로 보관.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "왜 Library를 고치지 않고 상속했는지 설명 가능")
+
+### [2026-06-22] 10. (보너스) feature/cli-app — CLI 응용 앱
+- **AI가 한 일:** `feature/cli-app` 브랜치에서 `cli.py`(input/print 메뉴: 추가/목록/
+  삭제/검색/저장/불러오기/종료). 패키지를 직접 사용. `try-except`로 숫자·평점·파일
+  오류를 처리. 파이프 입력 스모크 테스트로 전 흐름 확인. PEP8 0건.
+- **핵심 결정과 이유(설명용):** 강의 범위(`input`/`print`/`while`/`if`/`try-except`)만
+  사용 → §7 안전(설명 가능). 별 표기를 ★/☆로 바꿔둔 덕에 cp949 콘솔에서도 평점 출력이
+  깨지지 않음.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "ask_int의 try-except가 왜 필요한지 설명 가능")
+
 ---
 
 ## 3. 강의 범위 대조표 (배운 것 / 더 알아둘 것)

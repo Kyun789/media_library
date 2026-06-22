@@ -109,4 +109,20 @@ PDF §6.1 + §7이 요구하는 내용은 두 덩어리다.
 - **이해 체크(학생 작성):** ＿＿＿ (self_review "잘한 점" 소재로 좋음 — "왜 ⯪ 대신
   ☆를 반 별로 골랐는지" 설명할 수 있으면 가점)
 
-<!-- 다음 항목: models.Book/Movie, library.Library, tests/ ... 계속 이어서 기록 -->
+### [2026-06-22] 4. models.Book / Movie — 자식 클래스
+- **AI가 한 일:** `models.py`에 `Book`(author/pages)·`Movie`(director/runtime) 구현.
+  둘 다 `Media` 상속, `super().__init__`/`super().to_dict()` 재사용. `summary()`
+  오버라이드, `mark_read`/`is_read`·`mark_watched`/`is_watched` 추가. `__init__.py`에서
+  세 클래스 노출. **이로써 doctest 3곳(render_stars·set_rating·Book.summary) 완성.**
+- **핵심 결정과 이유(설명용):**
+  - 소비 상태는 부모 `_consumed`/`_set_consumed`를 공유하고, 바깥엔 도메인 용어
+    `is_read`(책)·`is_watched`(영화)로 다르게 노출 → 상속이 "형식적"이지 않고 의미
+    있게 동작(루브릭 2 우수 조건). 토글 코드 중복 없음(DRY).
+  - `to_dict`는 `super().to_dict()` 결과에 고유 필드 + `"type"`만 얹음 → 중복 제거.
+    `"type"`은 나중에 JSON 복원 시 Book/Movie를 구분하는 키가 됨(설계 §5.2).
+  - `is_read`/`is_watched`는 `@property` — 메서드 호출 `()` 없이 속성처럼 읽되 값은
+    내부 `_consumed`에서 옴(읽기 전용). 강의에서 다루는 표준 기법.
+- **이해 체크(학생 작성):** ＿＿＿ (예: "왜 Book엔 is_read, Movie엔 is_watched로
+  이름을 갈랐는지 / @property가 무엇인지 설명 가능")
+
+<!-- 다음 항목: library.Library(add/remove/search/sort/json/stats), tests/ ... -->

@@ -87,14 +87,10 @@ pycodestyle media_library/ tests/
 
 예시 출력:
 
-```
-............................                                             [100%]
-28 passed in 0.14s
-```
+![pytest 실행 결과](images/pytest.png)
 
-(전체 검증 캡처는 `results.md` 참조.)
+![pycodestyle 실행 결과](images/pycodestyle.png)
 
 ## 6. 작성자
 
-- 작성자: `<학번_이름>`  *(제출 전 수정)*
-- 과목: Python 프로그래밍 — 기말 프로젝트(주제 B: media_library)
+- 작성자:  000

@@ -1,52 +1,100 @@
-# Claude Code 범용 기반 파일 세트
+# media_library
 
-새 프로젝트에서 Claude Code를 쓸 때 **루트에 복사해 바로 사용하는 출발점**.
-모든 가변 부분에는 `{{자리표시자}}` 와 여러 프로젝트 유형의 `<!-- 예시 -->` 블록이 들어 있다.
+도서·영화 컬렉션을 추가·검색·통계 분석하는 pip 설치 가능 Python 패키지.
+공통 부모 클래스 `Media`로부터 `Book`, `Movie`가 상속하고, `Library`가 컬렉션을
+관리한다. (Python 프로그래밍 기말 프로젝트 — 주제 B)
 
-## 적용 순서
+> **GitHub:** `<제출 전 본인 저장소 URL로 교체>`
 
-1. 이 세트(`CLAUDE.md`, `.claudeignore`, `.claude/`)를 새 프로젝트 루트에 복사한다.
-2. **이 프로젝트의 실제 환경을 먼저 조사**한다 — 스택, 빌드/테스트/실행 명령,
-   디렉토리 구조, 패키지 매니저, 검증 수단, 관습.
-   - ⚠️ 예시 블록은 **참고용 패턴**일 뿐이다. 대표 5종(compiled-app / web-fullstack /
-     cli-library / data-notebook / docs-content)에 매몰되지 말고, 모바일·게임·
-     인프라(IaC)·임베디드 등 **이 프로젝트에 가장 잘 맞는 값을 직접 찾아** 채운다.
-3. 조사 결과에 맞는 블록만 남기고 **해당 없는 `<!-- 예시 -->` 블록은 삭제**한다.
-4. `{{...}}` 자리표시자를 실제 값으로 채운다.
-5. 각 파일 상단의 안내 주석(사용법 박스)도 마지막에 삭제한다.
-6. 셸 훅에 실행 권한 부여: `chmod +x .claude/hooks/*.sh`
+## 1. 프로젝트 개요
 
-> Claude Code에게 한 번에 맡기려면:
-> "이 프로젝트의 환경을 조사한 뒤, CLAUDE.md·settings.json·.claudeignore·각 커맨드의
-> 예시 블록 중 맞는 것만 남기고 {{...}}를 실제 값으로 채워줘. 확정 전에 무엇을
-> 남기고 지울지 먼저 보여줘."
+보유한 도서/영화 정보를 객체로 관리하는 작은 라이브러리다. 객체지향 설계(상속·
+`super()`·비공개 메서드), 문서화(docstring·doctest), 자동화 테스트(pytest),
+PEP 8 준수에 초점을 맞췄다. 외부 런타임 의존성 없이 표준 라이브러리만 사용한다.
 
-## 비코드 프로젝트
+- 클래스 4개: `Media`(부모) → `Book`/`Movie`(자식), `Library`(컬렉션)
+- 평점은 0.0~5.0(소수 첫째 자리), 미평가는 0
+- 별점 표시: `★`=1점, `☆`=0.5점 (특수문자를 피해 한글 콘솔에서도 안전)
 
-`docs-content`(문서/콘텐츠) 유형도 정식 지원한다. CLAUDE.md의
-"코드 작성 규칙" 옆에 **문서용 대체 블록**이 주석으로 들어 있으니, 코드 규칙 블록을
-지우고 문서 블록을 활성화하면 된다.
+## 2. 설치 방법
 
-## 파일 구성
+```bash
+# 가상환경 권장
+python -m venv .venv
+# Windows: .venv\Scripts\activate   /   macOS·Linux: source .venv/bin/activate
 
-| 파일 | 성격 | 비고 |
+# 패키지 설치 (setup.py가 있는 루트에서)
+pip install .
+
+# (개발·테스트 도구까지) 
+pip install -r requirements.txt
+```
+
+## 3. 빠른 시작 (Quick Start)
+
+아래 코드를 그대로 복사해 실행할 수 있다.
+
+```python
+from media_library import Library, Book, Movie
+
+lib = Library()
+lib.add(Book("Dune", 1965, "SF", author="Frank Herbert", pages=412))
+lib.add(Movie("Dune", 2021, "SF", director="Denis Villeneuve", runtime=155))
+
+# 평점 설정 / 읽음 표시 (id로 구분되며, 같은 제목도 타입으로 구분됨)
+first = lib.list_all()[0]
+first.set_rating(4.5)
+first.mark_read()
+
+# 목록 출력
+for item in lib.list_all():
+    print(item.id, item.summary())
+
+# 검색 / 정렬 / 통계
+print([b.title for b in lib.search_by_creator("Villeneuve")])
+print([m.title for m in lib.sort_by("rating")])
+print(lib.stats())
+
+# 저장 / 불러오기
+lib.save_json("my_library.json")
+lib2 = Library()
+lib2.load_json("my_library.json")
+```
+
+## 4. 주요 기능
+
+| 분류 | 메서드 | 설명 |
 |---|---|---|
-| `CLAUDE.md` | 고정+가변 | 유형 선언 줄, 작성/커밋/버전 규칙, 안티패턴, secret, 세션 체크리스트, 비코드 대체 블록 |
-| `.claudeignore` | 고정+가변 | 공통 제외 + 유형별 주석 해제 |
-| `.claude/settings.json` | deny/hooks 고정 · allow 가변 | allow는 최소권한으로 직접 채움 |
-| `.claude/hooks/on-stop.sh` | 고정 | 그대로 사용 |
-| `.claude/hooks/auto-commit.sh` | 골격 고정 · 매핑 가변 | 커밋 규약 출처는 CLAUDE.md |
-| `.claude/commands/review.md` | 유형무관 | 스펙 대비 구현 점검 |
-| `.claude/commands/next-task.md` | 유형무관 | 다음 작업 선정 + 승인 흐름 |
-| `.claude/commands/git-summary.md` | 유형무관 | 이력 정리 + squash 후보 |
-| `.claude/commands/commit.md` | 유형무관 | 의미 단위 커밋 메시지 |
-| `.claude/commands/build.md` | 유형종속 | 빌드/검증 |
-| `.claude/commands/bugcheck.md` | 유형종속 | 버그/품질 스캔 |
-| `.claude/commands/optimize.md` | 유형종속 | 성능 최적화 |
-| `.claude/commands/explain.md` | 유형종속(약) | 모듈/흐름 설명 |
+| 추가/삭제 | `add(media)` / `remove(id)` | 추가 시 정수 ID 자동 부여, 삭제는 True/False |
+| 조회 | `list_all()` | 항목 객체 리스트 반환 |
+| 검색 | `search_by_title(kw)` / `search_by_creator(kw)` | 제목 / 저자·감독 부분 일치 |
+| 필터 | `filter_by_genre(genre)` | 장르 일치 |
+| 정렬 | `sort_by("rating"\|"title"\|"year")` | 평점 정렬 시 미평가는 뒤로 |
+| 평점 | `set_rating(value)` | 0.0~5.0 검증(범위·소수자리 위반 시 예외) |
+| 상태 | `mark_read()`/`is_read()`, `mark_watched()`/`is_watched()` | 읽음/시청 |
+| 영속화 | `save_json(path)` / `load_json(path)` | JSON 저장·복원(타입 보존) |
+| 통계 | `stats()` | 개수·타입별 개수·평균 평점·소비 완료 수 |
 
-## 설계 원칙
+## 5. 테스트 실행 방법
 
-- **커밋 규약의 단일 출처는 `CLAUDE.md`** — 스크립트/커맨드는 참조만 한다.
-- **고정 / 가변 분리** — 안전 규칙·git 철학·워크플로는 고정, 환경 의존은 가변.
-- **예시보다 조사 우선** — 모든 가변 블록은 "먼저 조사하라"는 지시를 동반한다.
+```bash
+# 단위 테스트 + doctest
+pytest --doctest-modules media_library/ tests/
+
+# 스타일 검사 (경고 0건 목표)
+pycodestyle media_library/ tests/
+```
+
+예시 출력:
+
+```
+............................                                             [100%]
+28 passed in 0.14s
+```
+
+(전체 검증 캡처는 `results.md` 참조.)
+
+## 6. 작성자
+
+- 작성자: `<학번_이름>`  *(제출 전 수정)*
+- 과목: Python 프로그래밍 — 기말 프로젝트(주제 B: media_library)

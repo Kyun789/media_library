@@ -34,3 +34,33 @@ def render_stars(rating):
     half = half_units % 2    # 반 별(0 또는 1)
 
     return FULL_STAR * full + HALF_STAR * half
+
+
+def media_from_dict(data):
+    """dict로부터 Book/Movie 객체를 복원한다(JSON 불러오기용).
+
+    ``"type"`` 키로 어느 자식 클래스인지 판별한다. id와 소비 상태도 함께 복원한다.
+
+    :param data: ``to_dict()`` 형식의 dict.
+    :return: 복원된 Book 또는 Movie 인스턴스.
+    :raises ValueError: ``"type"`` 이 'book'/'movie'가 아닌 경우.
+    """
+    # 지역 import: utils <- models <- (core,utils) 순환 import를 피하기 위함.
+    from .models import Book, Movie
+
+    media_type = data.get("type")
+    if media_type == "book":
+        obj = Book(data["title"], data["year"], data["genre"],
+                   author=data["author"], pages=data["pages"],
+                   rating=data["rating"])
+    elif media_type == "movie":
+        obj = Movie(data["title"], data["year"], data["genre"],
+                    director=data["director"], runtime=data["runtime"],
+                    rating=data["rating"])
+    else:
+        raise ValueError("unknown media type: {}".format(media_type))
+
+    # 생성자로는 복원되지 않는 상태(id, 소비 여부)를 따로 되돌린다.
+    obj.id = data["id"]
+    obj._set_consumed(data["consumed"])
+    return obj
